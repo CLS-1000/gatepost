@@ -2,6 +2,10 @@
 
 # Gatepost
 
+> **[Early Development]** This project is still being built and tested. Features,
+> results and documentation may change. Check anything important against the
+> original source before relying on it.
+
 Gatepost is a single-operator, tamper-evident decision-record engine, plus a small
 daily-brief CLI. The engine writes each decision to a signed, append-only chain
 before the action it allows, and anyone can check that chain offline with one
@@ -153,5 +157,6 @@ python3 test/tamper_suite.py out/or_veto_pack KEY_A.pem KEY_B.pem ATTACKER.pem
 
 ## Rights
 
-All rights reserved. This is not open source; the licence is still undecided (see
-[`LICENSE`](LICENSE)). Issues are welcome; outside pull requests are not accepted.
+© Matthew J. Lakamp. All rights reserved. This is not open source; see
+[`LICENSE`](LICENSE). Issues and data corrections are welcome; outside pull
+requests are not accepted.
