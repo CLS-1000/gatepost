@@ -2,6 +2,7 @@
 [dev]
 pytest>=8
 cryptography>=42
+numpy>=1.26
 ruff>=0.5
 black>=24
 
@@ -11,3 +12,4 @@ cryptography>=42
 [test]
 pytest>=8
 cryptography>=42
+numpy>=1.26

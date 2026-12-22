@@ -2,13 +2,31 @@ Metadata-Version: 2.4
 Name: gatepost
 Version: 0.1.0
 Summary: Audit-compliance daily briefing CLI, plus the gp-canon/1 decision-record writer and offline verifier
-License: # LICENSE DECISION PLACEHOLDER
+License: Gatepost
         
-        This repository is currently private and domain-neutral single-operator proprietary intellectual property.
+        Copyright (c) 2026 Matthew J. Lakamp. All rights reserved.
         
-        License Decision Pending:
-        - Dual licensing (AGPLv3 / Commercial) or BSL 1.1 under evaluation.
-        - All rights reserved prior to official open-source license assignment.
+        This repository and everything in it (source code, documentation, templates,
+        data and designs) is the property of Matthew J. Lakamp, except for third-party
+        material and public records, which stay under their own terms.
+        
+        This is not open source. The code is published so people can read it and check
+        the results. You may:
+        
+          - view this repository on GitHub, as GitHub's Terms of Service allow; and
+          - download it and run it, unmodified, on your own machine, only to evaluate
+            the work or to verify its published results.
+        
+        No other license is granted. You may not copy, modify, merge, publish,
+        distribute, sublicense, sell, host as a service, or use any part of it in
+        another project without prior written permission from the copyright holder.
+        
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+        IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+        CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         
 Requires-Python: >=3.11
 Description-Content-Type: text/markdown
@@ -18,14 +36,84 @@ Requires-Dist: cryptography>=42; extra == "seal"
 Provides-Extra: test
 Requires-Dist: pytest>=8; extra == "test"
 Requires-Dist: cryptography>=42; extra == "test"
+Requires-Dist: numpy>=1.26; extra == "test"
 Provides-Extra: dev
 Requires-Dist: pytest>=8; extra == "dev"
 Requires-Dist: cryptography>=42; extra == "dev"
+Requires-Dist: numpy>=1.26; extra == "dev"
 Requires-Dist: ruff>=0.5; extra == "dev"
 Requires-Dist: black>=24; extra == "dev"
 Dynamic: license-file
 
+<p align="center"><img src="assets/brand/gatepost-banner.png" alt="gatepost" width="100%"></p>
+
 # Gatepost
+
+> **[Early Development]** This project is still being built and tested. Features,
+> results and documentation may change. Check anything important against the
+> original source before relying on it.
+
+Gatepost is a single-operator, tamper-evident decision-record engine, plus a small
+daily-brief CLI. The engine writes each decision to a signed, append-only chain
+before the action it allows, and anyone can check that chain offline with one
+stdlib-only file. The repo also holds Alert Audit, a working prototype
+([`docs/ALERT_AUDIT.md`](docs/ALERT_AUDIT.md)), and the retired gatepost/v1 format.
+
+## Daily brief (v1)
+
+`gatepost brief` ingests monitoring signals from a JSON file, classifies them against a confidence threshold, and writes a deterministic Markdown daily brief (same input + config + date = byte-identical output).
+
+### 5-minute quickstart
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+gatepost brief --date 2026-04-12 --input tests/fixtures/signals_low_confidence.json --output brief.md
+cat brief.md
+```
+
+Exit code is `0` on success, `1` on config/input/output errors (message on stderr).
+
+### Configuration
+
+Precedence: process environment > `.env` in the working directory > optional TOML defaults file (`GATEPOST_DEFAULTS_FILE`, e.g. `configs/defaults.toml`).
+
+| Key | Required | Default | Meaning |
+|---|---|---|---|
+| `COMM_TONE` | yes | none | tone of the brief (e.g. `formal`) |
+| `COMM_LANGUAGE` | yes | none | language code (e.g. `en`) |
+| `COMM_SOURCE_TYPE` | yes | none | source type (e.g. `official monitoring systems`) |
+| `COMM_FORMAT` | yes | none | output format (e.g. `markdown`) |
+| `ELEVATED_THRESHOLD` | no | `0.70` | signal is elevated if `confidence >= threshold` (0 to 1) |
+
+### Input format
+
+A JSON array of objects with `id`, `source`, `category`, `confidence` (0 to 1), `summary`, `timestamp` (ISO 8601). Ids must be unique.
+
+### Sample output
+
+```markdown
+## SPEC-1 DAILY BRIEF — 2026-04-12
+
+### Executive Summary
+No elevated signals triggered today. All harvested signals were below threshold (0.70). Signals reviewed: 2.
+
+### Elevated Signals
+None.
+
+Communication:
+- tone: formal
+- language: en
+- source_type: official monitoring systems
+- format: markdown
+```
+
+Development: `ruff check src tests && black --check src tests && pytest`.
+
+---
+
+## Decision-record engine
 
 A single-operator, tamper-evident decision-record engine. **The gate and the record are the same act**: an action runs only after its decision is on the chain, and anyone can check the chain offline with one file, `bin/verify.py`, without trusting the operator.
 
@@ -55,25 +143,22 @@ Standing rules: single operator, append-only, fail closed (a check that can't ru
 
 The first implementation (RSA-3072, positional encoding), merged as PR #1. Kept as a reference; do not start new chains in it. Its demo pack `out/or_veto_pack_DEMO_KEY/` is signed with a discarded throwaway key and is kept only as the baseline for the Oregon change comparison.
 
-A single-operator, tamper-evident decision-record engine. The gate and the record are the same act; `tools/verify.py` is the product.
-
-## Standing rules
+### Standing rules
 - Single operator: no multi-tenancy, no hosted service, no SLA.
 - Append-only: rows are never updated or deleted.
 - Integrity: netstring canonical encoding, SHA-256 linear chain, RSA-3072 signed heads, offline verifier (stdlib only).
 - Fail closed: a check that cannot run is recorded as a failure, never as a pass.
 - Keys never enter this repo (`*.pem` is ignored). Publish your key id somewhere you control; recipients pin it.
 
-## Check everything in one command
+### Check it
 
 ```bash
-python3 -m unittest discover -s test -p 'test_*.py'   # vectors, demo pack, 21-case tamper suite (needs openssl)
+python3 -m pytest test/test_gatepost.py   # vectors, demo pack, tamper suite (needs openssl)
 ```
 
 `out/or_veto_pack_DEMO_KEY/` is a fixture signed with a discarded throwaway key. Do not send it to anyone.
 
----
-
+### Files
 
 Stdlib Python + the `openssl` CLI (writer only; verify.py needs nothing but Python ≥3.8).
 
@@ -86,7 +171,7 @@ test/tamper_suite.py        21 mutation cases against a rotated fixture
 test/make_vectors.py        writes test/vectors.json for cross-implementation checks
 ```
 
-## Seal the veto findings with your own key (on Kali)
+### Seal the veto findings with your own key
 
 ```bash
 mkdir -p ~/.gatepost && chmod 700 ~/.gatepost
@@ -97,7 +182,7 @@ python3 tools/verify.py out/or_veto_pack --expect-key <key_id>      # exit 0
 python3 test/tamper_suite.py out/or_veto_pack KEY_A.pem KEY_B.pem ATTACKER.pem
 ```
 
-## Exit codes
+### Exit codes
 
 | exit | meaning |
 |---|---|
@@ -108,9 +193,17 @@ python3 test/tamper_suite.py out/or_veto_pack KEY_A.pem KEY_B.pem ATTACKER.pem
 | 4 | not signed by the expected key |
 | 5 | valid chain and signatures but **no key pinned** — not a pass |
 
-## Differences from the blueprint (27 Sep)
+### Differences from the blueprint (27 Sep)
 
 1. **Unpinned pass exits 5, not 0.** A re-signed forgery passed with exit 0 in §6. `--allow-unpinned` restores exit 0 with a warning for people who opt in.
 2. **Strict signature check.** verify.py builds the full expected PKCS#1 v1.5 block and compares every byte; it rejects keys with e < 65537.
 3. **Schema binding.** Record types other than the 21-column Decision Record put a `schema` value in column 2: name + hash of the column list. Relabelling columns in the manifest breaks the chain. For the fixed 21-column Gatepost schema this is optional.
 4. **Columns come from `manifest.columns`** (must start `seq`, end `prev_hash, row_hash`). If your reference verify.py hard-codes the 21 Decision Record columns, it will reject this pack with exit 3 until it reads the manifest.
+
+---
+
+## Rights
+
+© Matthew J. Lakamp. All rights reserved. This is not open source; see
+[`LICENSE`](LICENSE). Issues and data corrections are welcome; outside pull
+requests are not accepted.

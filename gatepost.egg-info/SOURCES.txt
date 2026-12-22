@@ -20,6 +20,7 @@ src/gatepost/ingest.py
 src/gatepost/models.py
 src/gatepost/renderer.py
 src/gatepost/scoring.py
+test/test_alertaudit.py
 test/test_conformance.py
 test/test_gatepost.py
 test/test_gpcanon.py
