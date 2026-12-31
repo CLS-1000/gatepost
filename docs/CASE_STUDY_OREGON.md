@@ -1,6 +1,6 @@
 # Case study: Oregon's veto field
 
-**In one line:** an automated check found that Oregon's public legislative API contradicted its own records on vetoes going back to 2007. We reported it, the field was updated within about a day and a half, the Legislature confirmed the update in writing, and a sealed Gatepost pack records exactly what changed, checkable by anyone without trusting us.
+**In one line:** an automated check found that Oregon's public legislative API contradicted its own records on vetoes going back to 2007. We reported it, the field was updated within about a day and a half, the Legislature's developers answered our inquiry in writing and confirmed the update, and a sealed Gatepost pack records exactly what changed, checkable by anyone without trusting us.
 
 ## What was found (2026-09-27, 13:04 UTC)
 
@@ -37,6 +37,7 @@ One line in the reply says the remaining 24 measures "correctly display false" b
 | The field was wrong on 26 of 27 measures on 2026-09-27 | From our retrieval that day. **See the caveat below.** |
 | We reported it on 2026-09-27 | Our sent email (15:37 UTC) |
 | The field read `true` on all 27 by 2026-09-29 03:28 UTC | Live API, sealed in the pack with the full request for each measure |
+| The Legislature's developers answered our inquiry in writing | **Confirmed.** The help desk forwarded our email to the development team and sent us the team's answer on 2026-09-30. |
 | The Legislature updated the field after our report | **Confirmed.** The help desk's 2026-09-30 reply says it forwarded the report to the development team and the data has been updated. The change was visible within about a day and a half of the report. |
 | The Legislature updated the field because of our report | **Not stated.** We asked on 2026-09-29. The reply confirms the update but does not give the reason for it. |
 
