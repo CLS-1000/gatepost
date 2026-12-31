@@ -1,6 +1,6 @@
 # Case study: Oregon's veto field
 
-**In one line:** an automated check found that Oregon's public legislative API contradicted its own records on vetoes going back to 2007. We reported it, the Legislature corrected the field within about a day and a half and confirmed the update in writing, and a sealed Gatepost pack records exactly what changed, checkable by anyone without trusting us.
+**In one line:** an automated check found that Oregon's public legislative API contradicted its own records on vetoes going back to 2007. We reported it, the field was updated within about a day and a half, the Legislature confirmed the update in writing, and a sealed Gatepost pack records exactly what changed, checkable by anyone without trusting us.
 
 ## What was found (2026-09-27, 13:04 UTC)
 
@@ -24,7 +24,7 @@ A note describing the discrepancy, with a one-line reproduction query, went to t
 - Across the whole API, `Vetoed = true` now returns exactly those 27.
 - 26 values changed between the two retrievals.
 
-## Confirmed by the Legislature (2026-09-30, 17:14 UTC)
+## Update confirmed by the Legislature (2026-09-30, 17:14 UTC)
 
 The Legislative Help Desk (Information Technology and Media Services) replied that it had forwarded the report to the development team, and passed on the team's answer: the data "has now been updated to ensure that all measures with a gubernatorial veto are accurately reflected," and overridden vetoes will keep `Vetoed = true`. The reply also restates the before-state from the report (`Vetoed` true for only SB 215).
 
@@ -36,10 +36,11 @@ One line in the reply says the remaining 24 measures "correctly display false" b
 |---|---|
 | The field was wrong on 26 of 27 measures on 2026-09-27 | From our retrieval that day. **See the caveat below.** |
 | We reported it on 2026-09-27 | Our sent email (15:37 UTC) |
-| The field was corrected on all 27 by 2026-09-29 03:28 UTC | Live API, sealed in the pack with the full request for each measure |
-| The Legislature corrected the field in response to our report | **Confirmed.** The help desk's 2026-09-30 reply says it forwarded the report to the development team and the data has been updated. A defect present since 2007 was fixed within about a day and a half of the report. |
+| The field read `true` on all 27 by 2026-09-29 03:28 UTC | Live API, sealed in the pack with the full request for each measure |
+| The Legislature updated the field after our report | **Confirmed.** The help desk's 2026-09-30 reply says it forwarded the report to the development team and the data has been updated. The change was visible within about a day and a half of the report. |
+| The Legislature updated the field because of our report | **Not stated.** We asked on 2026-09-29. The reply confirms the update but does not give the reason for it. |
 
-**Caveat on the "before" data:** the 2026-09-27 retrieval exists only as a pack signed with a throwaway demo key. The new pack binds those bytes by hash, so they can't be swapped later. On its own it can't prove what the API returned that day, but the Legislature's 2026-09-30 reply restates the same before-state (`Vetoed` true for only SB 215). Anyone can re-run the reproduction query against the live API today and see the corrected state, not the old one.
+**Caveat on the "before" data:** the 2026-09-27 retrieval exists only as a pack signed with a throwaway demo key. The new pack binds those bytes by hash, so they can't be swapped later. On its own it can't prove what the API returned that day, but the Legislature's 2026-09-30 reply restates the same before-state (`Vetoed` true for only SB 215). Anyone can re-run the reproduction query against the live API today and see the updated state, not the old one.
 
 ## How Gatepost records it
 
@@ -80,4 +81,4 @@ The four attempts:
 - [x] Real key generated and public key published (`out/OPERATOR_KEY.md`, key_id `f7b1282a4a9ccf50`)
 - [x] Pack sealed with the real key; anchor published (`or_veto_pack_2026-10-01`)
 - [x] Reply from the Legislature (2026-09-30): confirmed the data was updated after the report
-- [ ] Notitia Civica piece rewritten around the correction
+- [ ] Notitia Civica piece rewritten around the update
